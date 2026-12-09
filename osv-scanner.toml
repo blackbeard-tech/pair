@@ -8,3 +8,8 @@ reason = "Informational: pin-utils unmaintained, no vuln. Only via wasmtimer (wa
 id = "RUSTSEC-2026-0543"
 ignoreUntil = 2027-02-18
 reason = "Informational: chrono unmaintained, no vuln. Only via zxcvbn (password-strength crate magic-wormhole 0.8.1 depends on); pair has no direct use. Drops out when magic-wormhole or zxcvbn moves off chrono."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0620"
+ignoreUntil = 2027-03-09
+reason = "curve25519-dalek 4.1.3 (via magic-wormhole's spake2, x25519-dalek): the bug is in the AVX-512 backend only, which 4.x selects only when built with nightly Rust; pair builds with stable (CI, release.yml). Fixed in 5.1.0, which magic-wormhole 0.8.1 can't take."
