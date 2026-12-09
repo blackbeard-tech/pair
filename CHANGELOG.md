@@ -8,6 +8,11 @@ separately; each early entry names the plugin versions that used that binary.
 
 ## Unreleased
 
+- Messages no longer go missing when the connection runs through the public transit relay (when the two machines
+  can't connect directly). That relay sometimes stops passing one direction while the other keeps working: about 1 in 3
+  relayed test runs. pair now notices within 20 s (a message isn't confirmed), reconnects, and sends unconfirmed
+  messages again, without showing any twice; a file that wasn't confirmed is reported, to send again. It used to take
+  95 s to notice, one side only, and the message was lost.
 - Works where the only way out is port 443 and an HTTP proxy on the same machine (e.g. Grok Bot): set
   `PAIR_RELAY=wss://relay.magic-wormhole.io:443/v1` (the mailbox over TLS, now supported) and
   `PAIR_TRANSIT_PROXY=http://127.0.0.1:<port>`, and transit goes through the transit relay over a CONNECT tunnel
