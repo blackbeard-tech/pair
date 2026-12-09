@@ -2209,6 +2209,8 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
         .derive_subkey_from_purpose::<Resume>("blackbeard.tech/pair/resume");
 
     let mut queued: VecDeque<Value> = VecDeque::new(); // sent by our user while reconnecting
+    let mut unconfirmed = Unconfirmed(VecDeque::new());
+    let mut seen = Seen(VecDeque::new());
     let mut last_slot = 0;
     let mins = RESUME_FOR.as_secs() / 60;
 
@@ -2296,9 +2298,16 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
                     None => Ev2::Out(rx.recv().await),
                 }
             };
+            let late = async {
+                match unconfirmed.next_deadline() {
+                    Some(at) => async_io::Timer::at(at).await,
+                    None => future::pending().await,
+                };
+                Ev2::Unconfirmed
+            };
             let ev = future::or(
                 async { Ev2::In(stream.next().await) },
-                future::or(out, future::or(heartbeat, future::or(silent, stall))),
+                future::or(out, future::or(heartbeat, future::or(silent, future::or(stall, late)))),
             )
             .await;
             match ev {
@@ -2312,6 +2321,11 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
                         let r = stream_file(&mut sink, &msg).await;
                         last_in = Instant::now(); // we weren't reading meanwhile; the peer was taking our data
                         match r {
+                            // The peer confirms under the name it saved the file as.
+                            Ok(()) if PEER_ACKS.load(Ordering::Relaxed) => unconfirmed.add(
+                                FILE_STALL,
+                                json!({"t": "file_send", "name": safe_file_name(msg["name"].as_str().unwrap_or("file"))}),
+                            ),
                             Ok(()) => {}
                             Err((true, e)) => {
                                 let (peer, name) = (
@@ -2345,7 +2359,13 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
                     if let Err(e) =
                         future::or(async { sink.send(record).await.map_err(|e| e.to_string()) }, stalled).await
                     {
+                        if t == "msg" {
+                            queued.push_front(msg); // not sent: goes out after reconnecting
+                        }
                         break 'run format!("connection lost: {e}");
+                    }
+                    if t == "msg" && msg["id"].is_string() && PEER_ACKS.load(Ordering::Relaxed) {
+                        unconfirmed.add(CONFIRM_WAIT, msg);
                     }
                     if t == "bye" {
                         let _ = sink.close().await;
@@ -2354,6 +2374,7 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
                 }
                 Ev2::Stall => abandon_files(st, &mut incoming, "stopped arriving"),
                 Ev2::Silent => break 'run "the connection stopped responding".into(),
+                Ev2::Unconfirmed => break 'run "the other side stopped confirming what we sent".into(),
                 Ev2::In(None) => break 'run "the other side closed the connection".into(),
                 Ev2::In(Some(Err(e))) => break 'run format!("connection lost: {e}"),
                 Ev2::In(Some(Ok(bytes))) => {
@@ -2400,6 +2421,7 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
                         }
                         "file_ok" => {
                             let name = clean_text(m["name"].as_str().unwrap_or("the file"));
+                            unconfirmed.confirm("name", &name);
                             push(
                                 json!({"kind": "file_delivered", "peer": peer}),
                                 &format!("{peer} received \"{name}\"."),
@@ -2413,10 +2435,14 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
                                 .filter_map(|p| p["text"].as_str())
                                 .collect::<Vec<_>>()
                                 .join("\n");
-                            push(
-                                json!({"kind": "message", "peer": peer, "trust": trust, "via": via}),
-                                &clean_text(&text),
-                            );
+                            // A message resent after a reconnect (its msg_ok was lost) is confirmed again, not
+                            // delivered twice.
+                            if m["id"].as_str().is_none_or(|id| seen.first(id)) {
+                                push(
+                                    json!({"kind": "message", "peer": peer, "trust": trust, "via": via}),
+                                    &clean_text(&text),
+                                );
+                            }
                             if let Some(id) = m["id"].as_str().filter(|_| acks()) {
                                 let ok = json!({"t": "msg_ok", "id": id})
                                     .to_string()
@@ -2433,6 +2459,7 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
                                 .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
                                 .take(64)
                                 .collect();
+                            unconfirmed.confirm("id", &id);
                             let mut a = AWAITED.lock().unwrap();
                             match a.as_mut() {
                                 Some((waiting, ok)) if *waiting == id => *ok = true,
@@ -2451,6 +2478,24 @@ async fn session(st: &St, side: Side, me: String, rx: async_channel::Receiver<Va
         // The connection dropped. Close our end now, so a peer that is still there notices at once.
         drop((sink, stream));
         abandon_files(st, &mut incoming, "was cut off when the connection dropped");
+        // Unconfirmed messages go out again after reconnecting, before anything newer (the peer drops repeats);
+        // an unconfirmed file is reported, to be sent again by hand.
+        for (_, r) in std::mem::take(&mut unconfirmed.0).into_iter().rev() {
+            if r["t"] == "msg" {
+                queued.push_front(r);
+            } else {
+                let (peer, name) = (
+                    st.lock().unwrap().peer.clone(),
+                    clean_text(r["name"].as_str().unwrap_or("file")),
+                );
+                push(
+                    json!({"kind": "file_failed", "peer": peer}),
+                    &format!(
+                        "\"{name}\" may not have arrived: the connection broke before it was confirmed. Send it again once reconnected."
+                    ),
+                );
+            }
+        }
         if !resume {
             return lost;
         }
@@ -2615,6 +2660,49 @@ enum Ev2 {
     Out(Result<Value, async_channel::RecvError>),
     Stall,
     Silent,
+    /// A message or file the peer should have confirmed by now (msg_ok / file_ok) wasn't.
+    Unconfirmed,
+}
+
+/// How long a sent message may go without its msg_ok before the connection counts as broken. The public transit
+/// relay sometimes stops passing one direction of a connection while the other keeps working (pair-8a5): the side
+/// that can't hear only finds out after `dead` (95 s), the other side never. A missing confirmation catches it either
+/// way, since the msg_ok crosses back over the other direction.
+const CONFIRM_WAIT: Duration = Duration::from_secs(20);
+
+/// Records sent and not yet confirmed, oldest first: a `msg` (resent after reconnecting) or a `file_send` (reported
+/// as failed). Only with peers that confirm (acks, 0.1.17+).
+struct Unconfirmed(VecDeque<(Instant, Value)>);
+
+impl Unconfirmed {
+    fn add(&mut self, wait: Duration, record: Value) {
+        self.0.push_back((Instant::now() + wait, record));
+    }
+    /// The msg with this id, or the file with this name, was confirmed.
+    fn confirm(&mut self, field: &str, key: &str) {
+        self.0.retain(|(_, r)| r[field].as_str() != Some(key));
+    }
+    fn next_deadline(&self) -> Option<Instant> {
+        self.0.iter().map(|(d, _)| *d).min()
+    }
+}
+
+/// Message ids already received, so a message resent after a reconnect isn't delivered twice.
+struct Seen(VecDeque<String>);
+
+impl Seen {
+    const KEEP: usize = 500;
+    /// True the first time an id is seen.
+    fn first(&mut self, id: &str) -> bool {
+        if self.0.iter().any(|s| s == id) {
+            return false;
+        }
+        if self.0.len() >= Self::KEEP {
+            self.0.pop_front();
+        }
+        self.0.push_back(id.to_string());
+        true
+    }
 }
 
 fn main() {
@@ -2749,6 +2837,28 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn confirmations_and_repeats() {
+        let mut u = Unconfirmed(VecDeque::new());
+        assert_eq!(u.next_deadline(), None);
+        u.add(Duration::from_secs(60), json!({"t": "msg", "id": "a"}));
+        u.add(Duration::from_secs(5), json!({"t": "file_send", "name": "x.bin"}));
+        assert!(u.next_deadline().unwrap() < Instant::now() + Duration::from_secs(6)); // the earliest wins
+        u.confirm("name", "x.bin");
+        u.confirm("id", "nope"); // an unknown id changes nothing
+        assert_eq!(u.0.len(), 1);
+        u.confirm("id", "a");
+        assert_eq!(u.next_deadline(), None);
+
+        let mut s = Seen(VecDeque::new());
+        assert!(s.first("m1"));
+        assert!(!s.first("m1"), "a resent message is not delivered twice");
+        for i in 0..Seen::KEEP {
+            s.first(&format!("n{i}"));
+        }
+        assert!(s.first("m1"), "only the last {} ids are kept", Seen::KEEP);
+    }
 
     #[test]
     fn proxy_urls() {

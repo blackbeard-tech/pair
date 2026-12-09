@@ -91,6 +91,7 @@ cargo test --manifest-path server/Cargo.toml          # unit tests
 cargo clippy --release --manifest-path server/Cargo.toml -- -D warnings
 cargo build --release --manifest-path server/Cargo.toml
 python3 -I server/tests/two_peers.py server/target/release/pair   # e2e over the public relay
+python3 -I server/tests/one_way_stall.py server/target/release/pair   # a relay that stops one direction: recover, no loss (~30 s)
 python3 -I server/tests/desktop_two_servers.py server/target/release/pair   # Desktop's two servers share one pairing
 server/tests/pane/shot.sh /tmp/shots   # screenshot the Desktop pane (server/src/inbox.html) in each state; look at them
 claude plugin validate plugin --strict
