@@ -70,3 +70,21 @@ jobs:
           PY=$(command -v python3 || command -v python)
           BIN=target/release/pair; [ "$RUNNER_OS" = Windows ] && BIN=$BIN.exe
           "$PY" -I tests/two_peers.py "$BIN"
+
+  # release.yml's arm64 Linux build (static musl, OpenSSL built from source). Weekly and on manual dispatch only, to
+  # save minutes: run it before a release when TLS or other native dependencies changed.
+  musl-arm64:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions: { contents: read }
+    defaults:
+      run: { working-directory: server }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends musl-tools
+          rustup toolchain install stable --profile minimal -t aarch64-unknown-linux-musl && rustup default stable
+          cargo build --locked --release --target aarch64-unknown-linux-musl
+          file target/aarch64-unknown-linux-musl/release/pair | tee /dev/stderr | grep -Eq 'static(-pie|ally) linked'
