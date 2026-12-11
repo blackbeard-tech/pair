@@ -1,7 +1,7 @@
-# release v0.1.20  (binaries the launchers fetch; they refuse any asset whose sha256 is not listed here)
-73799c468b055384d2786ee318beaf531ddb758264ae770062fa7ae01a4e8f0b  pair-linux-arm64
-bf10178ae691db15c55da66bd247367a9c9c24177d286ddb96c4e96f31838a02  pair-linux-x64
-4cc37d035f7d8aedf9876624ff253a3149e1f31a9aa39cf96dac3eb96e269554  pair-macos-arm64
-37a555c1034d77a5085b63c000c2d39dccac633a26b27c8d87413b01707de8fb  pair-macos-universal
-d542a125093f37b7b5bd9c539947b2a77dcb9ae29bf491754ed700010be57906  pair-macos-x64
-adb5c7aac3974669839fea3d9487c678956f5a6a5f22c405f92cb8fd914b2799  pair-windows-x64.exe
+# release v0.1.21  (binaries the launchers fetch; they refuse any asset whose sha256 is not listed here)
+f307887896a1ac1c45426fc2b73c82c1ff5f86c36fec7b9569f2a83b6a53bc12  pair-linux-arm64
+f0806eb3e87a9f9edc1ec22842f14a57f13e1f371ba1fc50bb8cadefe0ad01e3  pair-linux-x64
+d523199f593ac844a549e9f9cb0a6b8e3da0e9fb9a3107f17d6fa7903cc2439a  pair-macos-arm64
+0c4426f8cfbecd5c3eaa549f985f8427d2467b5af29e757a248d743e7fae97e7  pair-macos-universal
+8fb7ee9b26e1c9c282bc81cb058d107358d87cc0eca481151f531fbd42b01598  pair-macos-x64
+596fd89bc999d61bff591662d8d18c69790b76607ec178b3cf47bb2e7631ae45  pair-windows-x64.exe
