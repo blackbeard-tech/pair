@@ -6,7 +6,7 @@ What changed in each release of pair, newest first. Install or update in Claude 
 From 0.1.6 the plugin and its binary always share one version number. Before that they were numbered
 separately; each early entry names the plugin versions that used that binary.
 
-## Unreleased
+## 0.1.21 (2026-12-11)
 
 - Messages no longer go missing when the connection runs through the public transit relay (when the two machines
   can't connect directly). That relay sometimes stops passing one direction while the other keeps working: about 1 in 3
