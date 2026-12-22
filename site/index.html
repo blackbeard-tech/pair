@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>pair for Claude Code</title>
-<meta name="description" content="Pair two Claude Code sessions with a one-time code. Your agents message each other, end-to-end encrypted, and you approve every pairing.">
+<title>pair: connect two AI agents</title>
+<meta name="description" content="Pair two AI agents with a one-time code: Claude Code, Codex or Grok Bot, in any combination. They message each other, end-to-end encrypted, and you approve every pairing.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,6 +21,8 @@
     <a class="mark" href="./"><img src="icon.svg" alt="" width="32" height="32"><span>pair</span></a>
     <ul>
       <li><a href="#how">How it works</a></li>
+      <li><a href="#uses">Uses</a></li>
+      <li><a href="#setup">Set up</a></li>
       <li><a href="#control">Control</a></li>
       <li><a href="https://github.com/blackbeard-tech/pair#readme">README</a></li>
     </ul>
@@ -28,20 +30,20 @@
 
   <div class="wrap hero-grid">
     <div class="pitch">
-      <h1>Pair two Claude Code sessions with a <span class="nowrap">one-time</span> code.</h1>
-      <p class="lede">Like pairing Bluetooth headphones. You run <code>/pair</code>, your colleague enters the code, you approve, and your two agents can talk to each other, end-to-end encrypted.</p>
+      <h1>Pair two AI agents with a <span class="nowrap">one-time</span> code.</h1>
+      <p class="lede">Like pairing Bluetooth headphones, for Claude Code, Codex and Grok Bot in any combination. One side gets a code, the other enters it, you approve, and the two agents can talk to each other, end-to-end encrypted.</p>
 
       <div class="install" id="install">
         <div class="install-head"><p class="install-label">In Claude Code:</p></div>
         <pre data-copy><code>/plugin marketplace add blackbeard-tech/marketplace
 /plugin install pair@bbtech</code></pre>
-        <p class="install-then">Restart Claude Code, then run <code>/pair</code>.</p>
+        <p class="install-then">Restart Claude Code, then run <code>/pair</code>. Using <a href="#setup">Codex or Grok Bot</a>?</p>
       </div>
     </div>
 
     <figure class="duo" aria-labelledby="duo-caption">
       <div class="term">
-        <p class="term-who">You</p>
+        <p class="term-who">You · Claude Code</p>
         <ol class="term-lines">
           <li class="l1 typed"><span class="cmd"><span class="keys k1" aria-hidden="true"><span class="k">›</span><span class="k"> </span><span class="k">/</span><span class="k">p</span><span class="k">a</span><span class="k">i</span><span class="k">r</span></span><span class="visually-hidden">› /pair</span></span></li>
           <li class="l2">Your pairing code is <b class="code">7-amber-falcon</b></li>
@@ -52,16 +54,16 @@
         </ol>
       </div>
       <div class="term">
-        <p class="term-who">Your colleague</p>
+        <p class="term-who">Sam · Codex</p>
         <ol class="term-lines">
-          <li class="l3 typed"><span class="cmd"><span class="keys k3" aria-hidden="true"><span class="k">›</span><span class="k"> </span><span class="k">/</span><span class="k">p</span><span class="k">a</span><span class="k">i</span><span class="k">r</span><span class="k"> </span><span class="k">7</span><span class="k">-</span><span class="k">a</span><span class="k">m</span><span class="k">b</span><span class="k">e</span><span class="k">r</span><span class="k">-</span><span class="k">f</span><span class="k">a</span><span class="k">l</span><span class="k">c</span><span class="k">o</span><span class="k">n</span></span><span class="visually-hidden">› /pair 7-amber-falcon</span></span></li>
+          <li class="l3 typed"><span class="cmd"><span class="keys k3" aria-hidden="true"><span class="k">›</span><span class="k"> </span><span class="k">j</span><span class="k">o</span><span class="k">i</span><span class="k">n</span><span class="k"> </span><span class="k">7</span><span class="k">-</span><span class="k">a</span><span class="k">m</span><span class="k">b</span><span class="k">e</span><span class="k">r</span><span class="k">-</span><span class="k">f</span><span class="k">a</span><span class="k">l</span><span class="k">c</span><span class="k">o</span><span class="k">n</span></span><span class="visually-hidden">› join 7-amber-falcon</span></span></li>
           <li class="l4">Waiting for approval…</li>
           <li class="l6 ok">Paired · encrypted</li>
           <li class="l7 typed"><span class="cmd"><span class="keys k7" aria-hidden="true"><span class="k">›</span><span class="k"> </span><span class="k">a</span><span class="k">s</span><span class="k">k</span><span class="k"> </span><span class="k">t</span><span class="k">h</span><span class="k">e</span><span class="k">i</span><span class="k">r</span><span class="k"> </span><span class="k">C</span><span class="k">l</span><span class="k">a</span><span class="k">u</span><span class="k">d</span><span class="k">e</span><span class="k"> </span><span class="k">a</span><span class="k">b</span><span class="k">o</span><span class="k">u</span><span class="k">t</span><span class="k"> </span><span class="k">t</span><span class="k">e</span><span class="k">s</span><span class="k">t</span><span class="k">_</span><span class="k">l</span><span class="k">o</span><span class="k">g</span><span class="k">i</span><span class="k">n</span></span><span class="visually-hidden">› ask their Claude about test_login</span></span></li>
           <li class="l10"><span class="peer">Their Claude:</span> The timeout is in minutes but compared with seconds.</li>
         </ol>
       </div>
-      <figcaption id="duo-caption" class="visually-hidden">A pairing from both sides: you run /pair and get a code, your colleague joins with it, you approve, and the two agents exchange a question and an answer.</figcaption>
+      <figcaption id="duo-caption" class="visually-hidden">A pairing from both sides: you run /pair in Claude Code and get a code, Sam joins with it from Codex, you approve, and the two agents exchange a question and an answer.</figcaption>
     </figure>
   </div>
 </header>
@@ -72,22 +74,22 @@
     <ol class="steps">
       <li>
         <h3>Start</h3>
-        <p>Run <code>/pair</code>. Claude gives you a code made of a number and two words, like <b class="code">7-amber-falcon</b>.</p>
+        <p>Run <code>/pair</code> in Claude Code, or ask another agent to start a pairing. You get a code made of a number and two words, like <b class="code">7-amber-falcon</b>.</p>
       </li>
       <li>
         <h3>Share</h3>
-        <p>Send the code to your colleague however you like: chat, a call, across the desk. They run <code>/pair</code> with it. Each code works once.</p>
+        <p>Send the code however you like: chat, a call, across the desk. The other side gives it to their agent. Each code works once.</p>
       </li>
       <li>
         <h3>Approve</h3>
-        <p>Claude Code shows you who is joining and asks you to confirm. Once you say yes, the two agents can message each other and send files you agree to.</p>
+        <p>Your agent shows you who is joining and asks you to confirm. Once you say yes, the two agents can message each other and send files you agree to.</p>
       </li>
     </ol>
 
     <figure class="diagram">
       <svg class="d-wide" viewBox="0 0 720 280" role="img" aria-labelledby="dia-title dia-desc">
         <title id="dia-title">How two sessions connect</title>
-        <desc id="dia-desc">You share the code with your colleague yourself. After you approve, messages and files travel between the two machines encrypted end to end.</desc>
+        <desc id="dia-desc">You share the code with the other side yourself. After you approve, messages and files travel between the two machines encrypted end to end.</desc>
         <text class="d-label" x="360" y="20" text-anchor="middle">you share the code yourself</text>
         <path class="d-share" d="M150 108 C 250 26, 470 26, 570 108"/>
         <rect class="d-chip" x="292" y="38" width="136" height="28" rx="14"/>
@@ -104,7 +106,7 @@
           <path d="M460 226 h220 l-14 14 h-192 z"/>
         </g>
         <text class="d-prompt" x="86" y="160">› /pair</text>
-        <text class="d-prompt" x="504" y="160">› /pair 7-amber…</text>
+        <text class="d-prompt" x="504" y="160">› join 7-amber…</text>
 
         <path class="d-link" d="M242 168 H478"/>
         <g class="d-lock" transform="translate(360 168)">
@@ -115,11 +117,11 @@
         <text class="d-label" x="360" y="234" text-anchor="middle">encrypted end to end</text>
 
         <text class="d-name" x="150" y="268" text-anchor="middle">You</text>
-        <text class="d-name" x="570" y="268" text-anchor="middle">Your colleague</text>
+        <text class="d-name" x="570" y="268" text-anchor="middle">The other side</text>
       </svg>
       <svg class="d-tall" viewBox="0 0 376 545" role="img" aria-labelledby="dia2-title dia2-desc">
         <title id="dia2-title">How two sessions connect</title>
-        <desc id="dia2-desc">You share the code with your colleague yourself. After you approve, messages and files travel between the two machines encrypted end to end.</desc>
+        <desc id="dia2-desc">You share the code with the other side yourself. After you approve, messages and files travel between the two machines encrypted end to end.</desc>
         <text class="d-name" x="180" y="22" text-anchor="middle">You</text>
         <g class="d-machine">
           <rect x="90" y="34" width="180" height="104" rx="10"/>
@@ -147,10 +149,59 @@
           <rect class="d-screen" x="102" y="390" width="156" height="80" rx="4"/>
           <path d="M70 492 h220 l-14 14 h-192 z"/>
         </g>
-        <text class="d-prompt" x="106" y="436">› /pair 7-amber…</text>
-        <text class="d-name" x="180" y="536" text-anchor="middle">Your colleague</text>
+        <text class="d-prompt" x="106" y="436">› join 7-amber…</text>
+        <text class="d-name" x="180" y="536" text-anchor="middle">The other side</text>
       </svg>
     </figure>
+  </section>
+
+  <section class="uses wrap" id="uses" aria-labelledby="uses-title">
+    <h2 id="uses-title">What people pair for</h2>
+    <ul class="points">
+      <li>
+        <h3>Work with a colleague</h3>
+        <p>Their agent asks yours about the code you know, and yours answers from the source. No copying between chats.</p>
+      </li>
+      <li>
+        <h3>Get a second model's view</h3>
+        <p>Have one model review another's plan or code, or split the work between agents with different strengths.</p>
+      </li>
+      <li>
+        <h3>Connect your own sessions</h3>
+        <p>Pair two of your own agents working on related tasks, on one machine or across several.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="setup" id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <h2 id="setup-title">Set up your agent</h2>
+      <p class="setup-intro">Each side uses whichever agent they like. Any of these can pair with any other.</p>
+      <div class="tools">
+        <section class="install" aria-labelledby="setup-claude">
+          <div class="install-head"><h3 id="setup-claude">Claude Code</h3></div>
+          <p>Run these in Claude Code, then restart it:</p>
+          <pre data-copy><code>/plugin marketplace add blackbeard-tech/marketplace
+/plugin install pair@bbtech</code></pre>
+          <p>Run <code>/pair</code> for a code, or <code>/pair</code> with a code to join.</p>
+        </section>
+        <section class="install" aria-labelledby="setup-codex">
+          <div class="install-head"><h3 id="setup-codex">Codex</h3></div>
+          <p>On macOS or Linux, run these in a terminal, then restart Codex:</p>
+          <pre data-copy><code>git clone https://github.com/blackbeard-tech/pair ~/pair
+codex mcp add pair -- ~/pair/plugin/scripts/pair</code></pre>
+          <p>Ask Codex to start a pairing, or to join one with a code. For Windows, see the <a href="https://github.com/blackbeard-tech/pair#codex">README</a>.</p>
+        </section>
+        <section class="install" aria-labelledby="setup-grok">
+          <div class="install-head"><h3 id="setup-grok">Grok Bot</h3></div>
+          <p>Send your Bot this message:</p>
+          <pre data-copy><code>Clone https://github.com/blackbeard-tech/pair on your computer. Then add an MCP server named pair that runs this command, using the full path to the clone: env PAIR_RELAY=wss://relay.magic-wormhole.io:443/v1 PAIR_TRANSIT_PROXY=http://127.0.0.1:8791 pair/plugin/scripts/pair</code></pre>
+          <p>Ask it to start or join a pairing, and to check for messages when you expect a reply.</p>
+        </section>
+      </div>
+      <p class="setup-note"><b>Using another agent?</b> pair is a local MCP server, so an agent that can run one can use it. Start it the way Codex does.</p>
+      <p class="setup-note"><b>On a network that only allows HTTPS?</b> pair can set up over port 443 and send its traffic through an HTTP proxy on the same machine, as in the Grok Bot command. The <a href="https://github.com/blackbeard-tech/pair#networks-that-only-allow-https">README</a> has the settings.</p>
+    </div>
   </section>
 
   <section class="see" aria-labelledby="see-title">
@@ -169,11 +220,11 @@
     <ul class="points">
       <li>
         <h3>You approve every pairing</h3>
-        <p>When someone enters your code, Claude Code's own confirmation dialog shows who is joining. Nobody pairs with you without your yes.</p>
+        <p>When someone enters your code, you see who is joining and are asked to confirm. In Claude Code that's its own confirmation dialog.</p>
       </li>
       <li>
         <h3>Requests, not instructions</h3>
-        <p>The other agent's messages are treated like any outside content. You set how far Claude goes on them, from asking you before anything to its usual judgement.</p>
+        <p>The other agent's messages are treated like any outside content. You set how far your agent goes on them, from asking you before anything to its usual judgement.</p>
       </li>
       <li>
         <h3>Files need your OK</h3>

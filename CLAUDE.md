@@ -155,8 +155,9 @@ confirmations); ad-hoc pushes and merges keep their ask rules. The steps below a
   Plugin monitors only start in the terminal CLI. Hook and monitor commands are `cd "${CLAUDE_PLUGIN_ROOT}/scripts"; ./pair …; exit $LASTEXITCODE`: one
   string that sh, Git Bash and PowerShell all run (PowerShell, which Claude Code uses on Windows without Git Bash,
   resolves `./pair` to `pair.cmd`; `exit $LASTEXITCODE` keeps exit code 2). Exec form can't start a `.cmd`.
-- The website holds no release-specific details (limits, versions, hosts, platforms, planned features): those live in
-  the README, which the site links to. When behaviour changes, check the site's few general claims still hold; when
+- The website covers which agents pair supports and how to set each one up (GitHub #65); keep those steps matching the
+  README. It holds no other release-specific details (limits, versions, platforms, planned features): those live in the
+  README, which the site links to. When behaviour changes, check the site's few general claims still hold; when
   `docs/img/paired.png` changes, check its alt text in `site/index.html`.
 - CI minutes matter: Rust CI is Linux-only and path-filtered; macOS/Windows only via manual dispatch or releases.
 - All GitHub Actions pinned by commit SHA; Dependabot has a 7-day cooldown.

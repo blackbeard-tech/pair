@@ -175,6 +175,7 @@ h1 {
 .install-label, .install-then { color: var(--band-soft); font-size: 0.95rem; }
 .install pre {
   position: relative;
+  min-width: 0;
   margin: 0;
   background: var(--term);
   border: 1px solid var(--term-line);
@@ -430,6 +431,25 @@ h1 {
 .d-label { font: 500 15px var(--body); fill: var(--ink-soft); stroke: var(--paper); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
 .d-name { font: 700 17px var(--display); fill: var(--ink); }
 
+/* ---------- Uses and setup ---------- */
+.uses { padding-block: clamp(2rem, 5vw, 3.5rem); display: grid; gap: 2.25rem; }
+.setup { padding-block: clamp(2rem, 5vw, 3.5rem); }
+.setup .wrap { display: grid; gap: 1.25rem; }
+.setup-intro, .setup-note, .setup .install p { color: var(--ink-soft); }
+.setup-intro, .setup-note { max-width: 46rem; }
+.setup-note b { color: var(--ink); }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-block: 0.75rem; }
+.setup .install {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem 1.25rem;
+}
+.setup .install p { font-size: 0.95rem; }
+.setup .install pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* ---------- Screenshot ---------- */
 .see { padding-block: clamp(2rem, 5vw, 3.5rem); }
 .see .wrap { display: grid; gap: 1.75rem; }
@@ -462,7 +482,7 @@ h1 {
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 960px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid, .tools { grid-template-columns: minmax(0, 1fr); }
   .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {

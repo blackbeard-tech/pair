@@ -1,8 +1,11 @@
 # pair
 
-Pair two people's Claude Code sessions with a one-time code, like pairing Bluetooth headphones.
-You run `/pair` and get a code like `7-amber-falcon`. Your colleague enters it, you approve, and the
-two agents can message each other live, end-to-end encrypted.
+Pair two AI agents with a one-time code, like pairing Bluetooth headphones. You run `/pair` and get a code like
+`7-amber-falcon`. The other side enters it, you approve, and the two agents can message each other, end-to-end
+encrypted.
+
+The agents can be different: [Claude Code](#install), [Codex](#codex) and [Grok Bot](#grok-bot) pair with each other in
+any combination. Use it with a colleague, to have one model review another's work, or to connect your own sessions.
 
 Built by [Blackbeard Technologies](https://blackbeard.tech). Website:
 [blackbeard-tech.github.io/pair](https://blackbeard-tech.github.io/pair/).
@@ -106,11 +109,35 @@ Codex session can pair with a Claude Code session. Clone this repo and add pair 
 command = "/path/to/pair/plugin/scripts/pair"   # Windows: C:\\path\\to\\pair\\plugin\\scripts\\pair.cmd
 ```
 
+On macOS or Linux, `codex mcp add pair -- /path/to/pair/plugin/scripts/pair` does the same.
+
 Then ask Codex to start or join a pairing. Codex has no plugin monitor or hooks that can wake an idle chat, so when
 something arrives pair runs `codex queue` to add a short, fixed `[pair]` notice to the chat that started the pairing,
 and Codex reads the events with `check_messages`. The notice never contains the other person's text. If `codex`
 isn't on the PATH Codex starts pair with (likely with the desktop app), set its full path in the same section:
 `env = { PAIR_CODEX_BIN = "/full/path/to/codex" }`.
+
+### Grok Bot
+
+[Grok Bot](https://docs.grok.com/grok-bot/mcp) can run pair as a command on its own computer. That computer only allows
+HTTPS out, so pair needs [two settings](#networks-that-only-allow-https). Send your Bot this message:
+
+```
+Clone https://github.com/blackbeard-tech/pair on your computer. Then add an MCP server named pair that runs this command, using the full path to the clone: env PAIR_RELAY=wss://relay.magic-wormhole.io:443/v1 PAIR_TRANSIT_PROXY=http://127.0.0.1:8791 pair/plugin/scripts/pair
+```
+
+`127.0.0.1:8791` is the proxy on Grok Bot's computer; if pairing can't connect, ask the Bot for the value of
+`SAND_EGRESS_TUNNEL_PROXY_ADDR` there. Nothing wakes Grok Bot when a message arrives, so ask it to check for messages.
+
+### Networks that only allow HTTPS
+
+Set these in the environment pair starts in:
+
+- `PAIR_RELAY=wss://relay.magic-wormhole.io:443/v1` sets the pairing up over TLS on port 443.
+- `PAIR_TRANSIT_PROXY=http://127.0.0.1:<port>` sends messages and files through an HTTP CONNECT proxy, which must be on
+  the same machine and allow connections to `transit.magic-wormhole.io:4001`. Files are then limited to 25 MB.
+
+Only the side on the restricted network needs them. Details are in [docs/protocol.md](docs/protocol.md).
 
 ## Free and paid (planned)
 
@@ -123,7 +150,7 @@ the paid column exists yet, and plans may change.
 | From your phone through Remote Control | ✓ | ✓ |
 | End-to-end encryption (magic-wormhole) | ✓ | ✓ |
 | Relays | Public magic-wormhole relays (ports 4000 and 4001), or your own | Relays hosted by Blackbeard Technologies, over TLS on port 443 |
-| Networks that only allow HTTPS (corporate proxies, cloud sandboxes) | Planned, with your own TLS relays | ✓ |
+| Networks that only allow HTTPS (corporate proxies, cloud sandboxes) | With [a proxy on the same machine](#networks-that-only-allow-https) | ✓ |
 | Connector for Claude chat, web and mobile (planned; you run it) | With your own relays | ✓ |
 
 The paid version still uses the magic-wormhole protocol end to end, so the hosted relays carry only encrypted
