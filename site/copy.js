@@ -5,7 +5,7 @@ document.querySelectorAll("pre[data-copy]").forEach((pre) => {
   button.type = "button";
   button.className = "copy";
   button.textContent = "Copy";
-  button.setAttribute("aria-label", "Copy the install commands");
+  button.setAttribute("aria-label", "Copy the setup text");
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(pre.querySelector("code").textContent.trim() + "\n");
