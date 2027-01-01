@@ -70,6 +70,11 @@ jobs:
           PY=$(command -v python3 || command -v python)
           BIN=target/release/pair; [ "$RUNNER_OS" = Windows ] && BIN=$BIN.exe
           "$PY" -I tests/two_peers.py "$BIN"
+      # The release's static musl binary pairing over the public relay's wss:// mailbox: the only place Linux builds
+      # use the OpenSSL built into them (native-tls), so an OpenSSL update that breaks TLS shows up here.
+      - name: e2e over a wss:// mailbox (static musl build)
+        if: runner.os == 'Linux' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: PAIR_RELAY=wss://relay.magic-wormhole.io:443/v1 python3 -I tests/two_peers.py target/x86_64-unknown-linux-musl/release/pair
 
   # release.yml's arm64 Linux build (static musl, OpenSSL built from source). Weekly and on manual dispatch only, to
   # save minutes: run it before a release when TLS or other native dependencies changed.
